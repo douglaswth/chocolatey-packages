@@ -3,7 +3,9 @@
 $latest_release = 'https://api.github.com/repos/flexera-public/policy_sdk/releases/latest'
 
 function global:au_GetLatest {
-  $release = Invoke-RestMethod -Uri $latest_release -UseBasicParsing
+  $headers = @{}
+  if ($env:github_api_key) { $headers.Authorization = "Bearer $env:github_api_key" }
+  $release = Invoke-RestMethod -Uri $latest_release -Headers $headers -UseBasicParsing
   $regex = '^fpt-windows-amd64-v(\d+\.\d+\.\d+)\.zip$'
   $asset = $release.assets | Where-Object name -Match $regex | Select-Object -First 1
   $version = $asset.name -replace $regex, '$1'
